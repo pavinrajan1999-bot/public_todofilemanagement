@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
+    <form onsubmit="login(event)">
+        EMAIL: <input type="text" id="email" placeholder="Enter a valid email"><br><br>
+        PASSWORD: <input type="password" id="psw" placeholder="Enter a valid Password"><br><br>
+        <button type="submit">Login</button>
+    </form>
+    <div id="result"></div>
+    <script>
+        async function login(event) {
+            event.preventDefault();
+            let email = document.getElementById("email").value.trim();
+            let password = document.getElementById("psw").value.trim();
+
+            if (email === "" || password === "") {
+                document.getElementById("result").innerHTML = "Fill all the required fields";
+                return;
+            }
+            try {
+                const response = await fetch("http://localhost:5000/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch {
+                    data = { message: await response.text() };
+                }
+
+                if (response.ok) {
+                    document.getElementById("result").innerHTML = data.message;
+                    setTimeout(() => { window.location.href = "frtodo.html"; }, 1000);
+                } else {
+                    document.getElementById("result").innerHTML = data.message || "Login Failed";
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById("result").innerHTML = "Server Error";
+            }
+        }
+    </script>
+</body>
+</html>

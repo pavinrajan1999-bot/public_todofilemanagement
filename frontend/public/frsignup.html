@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+</head>
+<body>
+<center>
+    NAME: <input type="text" id="username" placeholder="Enter Name"><br><br>
+    EMAIL: <input type="text" id="email" placeholder="Enter a valid email"><br><br>
+    PASSWORD: <input type="password" id="psw" placeholder="Enter a password"><br><br>
+    <button onclick="signup()">Signup</button>
+    <p id="result"></p>
+</center>
+<script>
+    async function signup() {
+        let name = document.getElementById("username").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let password = document.getElementById("psw").value.trim();
+
+        if (!name || !email|| !password) {
+            document.getElementById("result").innerHTML = "Fill all the required fields";
+            return;
+        }
+        try {
+            const response = await fetch("http://localhost:5000/api/signup", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, email, password })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                document.getElementById("result").innerHTML = "Signup completed";
+                setTimeout(() => { window.location.href = "frlogin.html"; }, 1000);
+            } else {
+                document.getElementById("result").innerHTML = "Signup failed";
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            document.getElementById("result").innerHTML = "Server error";
+        }
+    }
+</script>
+</body>
+</html>
